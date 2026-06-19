@@ -83,45 +83,43 @@ class AdminDashboardScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              DecoratedBox(
+              Container(
                 decoration: BoxDecoration(
                   color: colors.primary,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Status management',
-                              style: Theme.of(context).textTheme.headlineSmall
-                                  ?.copyWith(
-                                    color: colors.onPrimary,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                padding: const EdgeInsets.all(20),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Status management',
+                            style: Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(
+                                  color: colors.onPrimary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            user?.email ?? 'Admin account',
+                            style: TextStyle(
+                              color: colors.onPrimary.withValues(alpha: 0.82),
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              user?.email ?? 'Admin account',
-                              style: TextStyle(
-                                color: colors.onPrimary.withValues(alpha: 0.82),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                      Icon(
-                        Icons.admin_panel_settings_outlined,
-                        color: colors.onPrimary,
-                        size: 38,
-                      ),
-                    ],
-                  ),
+                    ),
+                    Icon(
+                      Icons.admin_panel_settings_outlined,
+                      color: colors.onPrimary,
+                      size: 38,
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),
@@ -137,30 +135,28 @@ class AdminDashboardScreen extends StatelessWidget {
                 ),
                 itemBuilder: (context, index) {
                   final entry = counts.entries.elementAt(index);
-                  return DecoratedBox(
+                  return Container(
                     decoration: BoxDecoration(
                       color: colors.surface,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: colors.outlineVariant),
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            entry.key,
-                            style: TextStyle(color: colors.onSurfaceVariant),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            entry.value.toString(),
-                            style: Theme.of(context).textTheme.headlineSmall
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ],
-                      ),
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          entry.key,
+                          style: TextStyle(color: colors.onSurfaceVariant),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          entry.value.toString(),
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ],
                     ),
                   );
                 },
@@ -174,16 +170,14 @@ class AdminDashboardScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               if (issues.isEmpty)
-                DecoratedBox(
+                Container(
                   decoration: BoxDecoration(
                     color: colors.surface,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: colors.outlineVariant),
                   ),
-                  child: const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Center(child: Text('No reports yet')),
-                  ),
+                  padding: const EdgeInsets.all(24),
+                  child: const Center(child: Text('No reports yet')),
                 ),
               for (final issue in issues) _AdminIssueRow(issue: issue),
             ],
@@ -305,55 +299,57 @@ class _AdminIssueRowState extends State<_AdminIssueRow> {
           borderRadius: BorderRadius.circular(8),
           side: BorderSide(color: colors.outlineVariant),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: InkWell(
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              IssueDetailScreen(issueId: widget.issue.id),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                IssueDetailScreen(issueId: widget.issue.id),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              (data['title'] ?? 'Untitled issue').toString(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              [
+                                (data['category'] ?? 'General').toString(),
+                                (data['location'] ?? '').toString(),
+                                _submittedAt(data),
+                              ].where((item) => item.isNotEmpty).join(' - '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: colors.onSurfaceVariant),
+                            ),
+                          ],
                         ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            (data['title'] ?? 'Untitled issue').toString(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            [
-                              (data['category'] ?? 'General').toString(),
-                              (data['location'] ?? '').toString(),
-                              _submittedAt(data),
-                            ].where((item) => item.isNotEmpty).join(' - '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: colors.onSurfaceVariant),
-                          ),
-                        ],
+                    ),
+                    const SizedBox(width: 12),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: _statusColor(status).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(999),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: _statusColor(status).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 6,
@@ -367,47 +363,50 @@ class _AdminIssueRowState extends State<_AdminIssueRow> {
                         ),
                       ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: DropdownButtonFormField<String>(
+                    initialValue: selectedStatus,
+                    decoration: const InputDecoration(
+                      labelText: 'Update status',
+                      prefixIcon: Icon(Icons.manage_history_outlined),
+                      border: OutlineInputBorder(),
+                    ),
+                    items: _statuses
+                        .map(
+                          (statusOption) => DropdownMenuItem(
+                            value: statusOption,
+                            child: Text(statusOption),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: _isUpdating
+                        ? null
+                        : (value) {
+                            if (value != null && value != status) {
+                              _updateStatus(value);
+                            }
+                          },
                   ),
+                ),
+                if (_isUpdating) ...[
+                  const SizedBox(height: 10),
+                  const LinearProgressIndicator(),
                 ],
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                initialValue: selectedStatus,
-                decoration: const InputDecoration(
-                  labelText: 'Update status',
-                  prefixIcon: Icon(Icons.manage_history_outlined),
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: OutlinedButton.icon(
+                    onPressed: _isUpdating ? null : _deleteIssue,
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Remove invalid/duplicate'),
+                  ),
                 ),
-                items: _statuses
-                    .map(
-                      (statusOption) => DropdownMenuItem(
-                        value: statusOption,
-                        child: Text(statusOption),
-                      ),
-                    )
-                    .toList(),
-                onChanged: _isUpdating
-                    ? null
-                    : (value) {
-                        if (value != null && value != status) {
-                          _updateStatus(value);
-                        }
-                      },
-              ),
-              if (_isUpdating) ...[
-                const SizedBox(height: 10),
-                const LinearProgressIndicator(),
               ],
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerRight,
-                child: OutlinedButton.icon(
-                  onPressed: _isUpdating ? null : _deleteIssue,
-                  icon: const Icon(Icons.delete_outline),
-                  label: const Text('Remove invalid/duplicate'),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

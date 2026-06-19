@@ -9,7 +9,9 @@ import 'services/firestore_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const MyApp());
 }
 
@@ -21,6 +23,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'Community Issue Reporting App',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0F766E)),
@@ -33,6 +36,7 @@ class MyApp extends StatelessWidget {
   }
 }
 
+
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
@@ -41,12 +45,14 @@ class AuthGate extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
+        // 🔄 While checking auth state
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
         }
 
+        // ✅ If user is logged in
         final user = snapshot.data;
         if (user != null) {
           return StreamBuilder<bool>(
@@ -58,16 +64,23 @@ class AuthGate extends StatelessWidget {
                 );
               }
 
-              final isAdmin = !roleSnapshot.hasError && roleSnapshot.data == true;
-              if (isAdmin) {
-                return const AdminDashboardScreen();
+              if (roleSnapshot.hasError) {
+                return const Scaffold(
+                  body: Center(child: Text("Error loading role")),
+                );
               }
 
-              return const HomeScreen();
+              final isAdmin = roleSnapshot.data ?? false;
+              if (isAdmin) {
+                return const AdminDashboardScreen();
+              } else {
+                return const HomeScreen();
+              }
             },
           );
         }
 
+        // ❌ If user is not logged in
         return const LandingScreen();
       },
     );

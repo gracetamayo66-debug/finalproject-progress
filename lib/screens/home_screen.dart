@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../services/firestore_service.dart';
 import 'issue_detail_screen.dart';
 import 'report_issue_screen.dart';
+import 'edit_profile_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -57,8 +58,19 @@ class HomeScreen extends StatelessWidget {
             onPressed: () => _signOut(context),
             icon: const Icon(Icons.logout),
           ),
+          IconButton(
+            tooltip: 'Edit Profile',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const EditProfileScreen()),
+              );
+            },
+            icon: const Icon(Icons.person),
+          ),
         ],
       ),
+      
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: FirestoreService().getIssues(),
         builder: (context, snapshot) {
@@ -73,6 +85,7 @@ class HomeScreen extends StatelessWidget {
               ),
             );
           }
+          
 
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
@@ -84,45 +97,43 @@ class HomeScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
             children: [
-              DecoratedBox(
+              Container(
                 decoration: BoxDecoration(
                   color: colors.primary,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Community reports',
-                              style: Theme.of(context).textTheme.headlineSmall
-                                  ?.copyWith(
-                                    color: colors.onPrimary,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                padding: const EdgeInsets.all(20),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Community reports',
+                            style: Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(
+                                  color: colors.onPrimary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            user?.email ?? 'Signed in user',
+                            style: TextStyle(
+                              color: colors.onPrimary.withValues(alpha: 0.82),
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              user?.email ?? 'Signed in user',
-                              style: TextStyle(
-                                color: colors.onPrimary.withValues(alpha: 0.82),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                      Icon(
-                        Icons.fact_check_outlined,
-                        color: colors.onPrimary,
-                        size: 36,
-                      ),
-                    ],
-                  ),
+                    ),
+                    Icon(
+                      Icons.fact_check_outlined,
+                      color: colors.onPrimary,
+                      size: 36,
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),
@@ -138,30 +149,28 @@ class HomeScreen extends StatelessWidget {
                 ),
                 itemBuilder: (context, index) {
                   final entry = counts.entries.elementAt(index);
-                  return DecoratedBox(
+                  return Container(
                     decoration: BoxDecoration(
                       color: colors.surface,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: colors.outlineVariant),
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            entry.key,
-                            style: TextStyle(color: colors.onSurfaceVariant),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            entry.value.toString(),
-                            style: Theme.of(context).textTheme.headlineSmall
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ],
-                      ),
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          entry.key,
+                          style: TextStyle(color: colors.onSurfaceVariant),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          entry.value.toString(),
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ],
                     ),
                   );
                 },
@@ -177,37 +186,25 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  FilledButton.icon(
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const ReportIssueScreen(),
-                      ),
-                    ),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Report'),
-                  ),
                 ],
               ),
               const SizedBox(height: 12),
               if (issues.isEmpty)
-                DecoratedBox(
+                Container(
                   decoration: BoxDecoration(
                     color: colors.surface,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: colors.outlineVariant),
                   ),
-                  child: const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Column(
-                      children: [
-                        Icon(Icons.inbox_outlined, size: 44),
-                        SizedBox(height: 12),
-                        Text('No reports yet'),
-                        SizedBox(height: 4),
-                        Text('Submit the first community issue to track it.'),
-                      ],
-                    ),
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      Icon(Icons.inbox_outlined, size: 44, color: colors.onSurfaceVariant),
+                      const SizedBox(height: 12),
+                      const Text('No reports yet'),
+                      const SizedBox(height: 4),
+                      const Text('Submit the first community issue to track it.'),
+                    ],
                   ),
                 ),
               for (final issue in issues) _IssueRow(issue: issue),
@@ -295,7 +292,25 @@ class _IssueRow extends StatelessWidget {
                           Icons.image_not_supported_outlined,
                           color: colors.onSurfaceVariant,
                         )
-                      : Image.network(imageUrl, fit: BoxFit.cover),
+                      : Image.network(
+                          imageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) => Icon(
+                            Icons.broken_image_outlined,
+                            color: colors.onSurfaceVariant,
+                          ),
+                          loadingBuilder: (context, child, loadingProgress) {
+                            if (loadingProgress == null) return child;
+                            return Center(
+                              child: CircularProgressIndicator(
+                                value: loadingProgress.expectedTotalBytes != null
+                                    ? loadingProgress.cumulativeBytesLoaded /
+                                        loadingProgress.expectedTotalBytes!
+                                    : null,
+                              ),
+                            );
+                          },
+                        ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -321,26 +336,21 @@ class _IssueRow extends StatelessWidget {
                         style: TextStyle(color: colors.onSurfaceVariant),
                       ),
                       const SizedBox(height: 8),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: statusColor.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            child: Text(
-                              status,
-                              style: TextStyle(
-                                color: statusColor,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 12,
-                              ),
-                            ),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: statusColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        child: Text(
+                          status,
+                          style: TextStyle(
+                            color: statusColor,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
                           ),
                         ),
                       ),
